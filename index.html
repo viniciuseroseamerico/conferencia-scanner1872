@@ -84,16 +84,43 @@ input[type=file]{padding:8px 12px;cursor:pointer}
 .scan-feedback .scan-desc{font-size:15px;line-height:1.3}
 .scan-feedback .scan-qtd{font-size:13px;color:var(--text2);font-weight:600}
 
+/* CADASTRO / VINCULO */
+.cad-status{font-size:13px;font-weight:600;padding:8px 12px;border-radius:var(--radius);margin-bottom:10px}
+.cad-ok{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.cad-warn{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+.cad-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pend-banner{display:none;margin-top:12px;padding:12px 14px;border-radius:var(--radius);background:var(--amber-bg);border:2px solid var(--amber-border);color:var(--amber);font-weight:700;font-size:14px;align-items:center;gap:12px;flex-wrap:wrap}
+.pend-banner.show{display:flex}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-bg.show{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;padding:18px}
+.modal-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px;word-break:break-all}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:12px}
+.modal-input{width:100%;padding:11px 12px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:14px;margin-bottom:10px}
+.modal-lista{overflow-y:auto;flex:1;min-height:120px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px}
+.vinc-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);cursor:pointer;font-size:13px}
+.vinc-item:hover{background:rgba(59,130,246,.12)}
+.vinc-item .vd{flex:1;line-height:1.3}
+.vinc-item .vs{font-size:11px;color:var(--text3);font-family:monospace}
+.vinc-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.vinc-tag.sem{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.vinc-tag.tem{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.modal-acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
 /* SELO DE UNIDADE - bem grande e sem duvidas */
 .unid-selo{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:8px 14px;border-radius:10px;font-size:22px;font-weight:800;letter-spacing:.5px;line-height:1;flex-shrink:0}
 .unid-selo.unid-und{background:#1d4ed8;color:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
 .unid-selo.unid-pct{background:#d97706;color:#fff;box-shadow:0 0 0 3px rgba(217,119,6,.35)}
+.unid-selo.unid-fd{background:#7c3aed;color:#fff;box-shadow:0 0 0 3px rgba(124,58,237,.35)}
+.unid-selo small{display:block;font-size:10px;font-weight:700;letter-spacing:1px;margin-top:3px;opacity:.9}
+.unid-selo{flex-direction:column}
 .unid-selo.unid-outro{background:#475569;color:#fff;box-shadow:0 0 0 3px rgba(71,85,105,.35)}
 
 /* SELO PEQUENO NA TABELA */
 .unid-tag{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:.3px}
 .unid-tag.unid-und{background:var(--blue);color:#fff}
 .unid-tag.unid-pct{background:#d97706;color:#fff}
+.unid-tag.unid-fd{background:#7c3aed;color:#fff}
 .unid-tag.unid-outro{background:#475569;color:#fff}
 
 /* TABELA */
@@ -168,10 +195,27 @@ tr:hover td{background:rgba(37,99,235,.06)}
     <h1>Conferência PRO</h1>
     <p>Sistema de conferência de mercadorias</p>
   </div>
-  <div class="header-badge">v3.1</div>
+  <div class="header-badge">v4.0</div>
 </div>
 
 <!-- SETUP -->
+<div class="modal-bg" id="modalVinc">
+  <div class="modal-box">
+    <div class="modal-title" id="vincTitulo"></div>
+    <div class="modal-sub" id="vincSub"></div>
+    <div id="vincScanWrap" style="display:none">
+      <div class="modal-sub" id="vincAlvoTxt" style="color:var(--amber);font-weight:700"></div>
+      <input class="modal-input" id="vincScan" placeholder="Escaneie o código de barras deste item..." autocomplete="off">
+    </div>
+    <input class="modal-input" id="vincBusca" placeholder="🔎 Buscar item por descrição ou SKU..." autocomplete="off" oninput="renderVincLista()">
+    <div class="modal-lista" id="vincLista"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-amber btn-sm" id="vincFora" onclick="vincularFora()">Não é desta nota (registrar como fora)</button>
+      <button class="btn btn-primary btn-sm" onclick="fecharVinculo()">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="card" id="setupCard">
   <div class="card-header"><div class="card-header-icon">⚙️</div><span class="card-title">Nova Conferência</span></div>
   <div class="form-grid">
@@ -214,6 +258,19 @@ tr:hover td{background:rgba(37,99,235,.06)}
     <div class="card-header"><div class="card-header-icon">📁</div><span class="card-title">Importar Notas Fiscais (Excel / ZIP)</span></div>
     <input type="file" id="files" multiple accept=".xls,.xlsx,.zip">
     <div class="upload-status" id="uploadStatus"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-header-icon">📚</div><span class="card-title">Cadastro SKU ↔ EAN</span></div>
+    <div class="cad-status cad-warn" id="cadStatus">⏳ Carregando cadastro...</div>
+    <div class="cad-btns">
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('cadFile').click()">📥 Carregar cadastro manualmente</button>
+      <button class="btn btn-primary btn-sm" onclick="exportarVinculos()">📤 Exportar vínculos novos</button>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('vincFile').click()">♻️ Importar vínculos (backup)</button>
+    </div>
+    <input type="file" id="cadFile" accept=".csv,.xlsx,.xls" style="display:none" onchange="importarArquivoCadastro(this,false)">
+    <input type="file" id="vincFile" accept=".csv,.xlsx,.xls" style="display:none" onchange="importarArquivoCadastro(this,true)">
+    <div class="pend-banner" id="pendBanner"></div>
   </div>
 
   <div class="card">
@@ -393,6 +450,31 @@ function extrairPaleteUZ(linhas){
   return {palete, uz};
 }
 
+// ===== NOVO LAYOUT (reforma tributária): código do material dentro da descrição =====
+// Coluna A: "203580 - PIPICAT CLASSIC 4 KG FD 6\n[NCM ...]"  |  Coluna C: "3,0000\n[FD]"  |  Coluna D: valor unitário
+function lerNovoLayout(linhas){
+  let itens = [];
+  for(let i=0;i<linhas.length;i++){
+    let l = linhas[i];
+    if(!l || typeof l[0] !== 'string') continue;
+    let mDesc = l[0].match(/^\s*(\d+)\s*-\s*([^\n\r]+)/);
+    let mQtd = String(l[2]||'').match(/^\s*([\d.,]+)\s*[\n\r]*\s*\[([^\]]+)\]/);
+    if(!mDesc || !mQtd) continue;
+    let qtd = parseFloat(mQtd[1].replace(/\./g,'').replace(',','.'))||0;
+    itens.push({
+      desc: mDesc[2].trim(),
+      ean: '',
+      qtd: qtd,
+      conf: 0,
+      codigo: mDesc[1],
+      valor: Number(l[3])||0,
+      unidade: mQtd[2].trim().toUpperCase(),
+      porCodigo: true
+    });
+  }
+  return itens;
+}
+
 // ===== PROCESSAR EXCEL =====
 function processarExcel(buffer, nomeArquivo){
   try{
@@ -400,6 +482,11 @@ function processarExcel(buffer, nomeArquivo){
     const plan = wb.Sheets[wb.SheetNames[0]];
     const linhas = XLSX.utils.sheet_to_json(plan,{header:1});
     if(!linhas||linhas.length<2) return null;
+    let novos = lerNovoLayout(linhas);
+    if(novos.length>0){
+      let pu = extrairPaleteUZ(linhas);
+      return {nome:nomeArquivo,itens:novos,palete:pu.palete,uz:pu.uz};
+    }
     let itens = [];
     for(let i=1;i<linhas.length;i++){
       if(!linhas[i]||!linhas[i][3]) continue;
@@ -491,17 +578,21 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 
 // ===== SELO DE UNIDADE (coluna G: UND / PT / PCT) =====
+const NOMES_UNID = {UN:'UNIDADE',UND:'UNIDADE',CX:'CAIXA',FD:'FARDO',PT:'PACOTE',PCT:'PACOTE',PC:'PACOTE'};
 function classeUnidade(u){
   u = (u||'').toUpperCase();
   if(u==='UND'||u==='UN') return 'unid-und';
-  if(u==='PT'||u==='PCT'||u==='PC') return 'unid-pct';
+  if(u==='FD') return 'unid-fd';
+  if(u==='CX'||u==='PT'||u==='PCT'||u==='PC') return 'unid-pct';
   return 'unid-outro';
 }
 function seloUnidade(u, tamanho){
   u = (u||'').toUpperCase();
   if(!u) return '';
   let cls = tamanho==='grande' ? 'unid-selo' : 'unid-tag';
-  return `<span class="${cls} ${classeUnidade(u)}">${u}</span>`;
+  let nome = NOMES_UNID[u];
+  let extra = (tamanho==='grande' && nome) ? `<small>${nome}</small>` : '';
+  return `<span class="${cls} ${classeUnidade(u)}">${u}${extra}</span>`;
 }
 
 // ===== FEEDBACK SCANNER =====
@@ -517,6 +608,235 @@ function mostrarFeedback(tipo, msg){
   }, 2500);
 }
 
+// ===== CADASTRO SKU <-> EAN =====
+// cadSkuEans: SKU -> [EAN...] | eanSku: EAN -> SKU | vinculos: aprendidos na conferência (salvos no navegador)
+let cadSkuEans = new Map();
+let eanSku = new Map();
+let cadastroCarregado = false;
+let vinculos = {};
+try{ vinculos = JSON.parse(localStorage.getItem('confVinculos')||'{}')||{}; }catch(e){ vinculos = {}; }
+
+function skuKey(v){ return normalizarEAN(v); }
+function indexarPar(sku, ean){
+  let k = skuKey(sku), e = normalizarEAN(ean);
+  if(!k || !e || e==='0' || k==='0') return;
+  if(!cadSkuEans.has(k)) cadSkuEans.set(k, []);
+  let arr = cadSkuEans.get(k);
+  if(arr.indexOf(e)<0) arr.push(e);
+  eanSku.set(e, k);
+}
+function eansDoSku(sku){ return cadSkuEans.get(skuKey(sku)) || []; }
+function eanExibicao(item){
+  if(item.ean) return item.ean;
+  if(item.porCodigo){ let a = eansDoSku(item.codigo); return a.length ? a[0] : 'sem EAN'; }
+  return '-';
+}
+function salvarVinculos(){ try{ localStorage.setItem('confVinculos', JSON.stringify(vinculos)); }catch(e){ alert('⚠️ Não foi possível salvar os vínculos neste navegador.'); } }
+// reaplica os vínculos aprendidos por cima do cadastro
+function aplicarVinculos(){
+  for(const sku in vinculos){ (vinculos[sku].eans||[]).forEach(e=>indexarPar(sku,e)); }
+}
+function indexarTexto(texto){
+  let linhas = texto.split(/\r?\n/);
+  let n = 0;
+  for(let i=0;i<linhas.length;i++){
+    let l = linhas[i]; if(!l) continue;
+    let c = l.split(';');
+    if(c.length<2) continue;
+    if(i===0 && /[a-zA-Z]/.test(l)) continue;
+    indexarPar(c[0].replace(/\D/g,''), c[1].replace(/\D/g,'')); n++;
+  }
+  return n;
+}
+function statusCadastro(){
+  let el = document.getElementById('cadStatus'); if(!el) return;
+  let nv = Object.keys(vinculos).length;
+  if(cadastroCarregado){
+    el.className = 'cad-status cad-ok';
+    el.innerHTML = `✅ Cadastro carregado: <strong>${cadSkuEans.size.toLocaleString('pt-BR')}</strong> produtos` + (nv?` &nbsp;|&nbsp; ${nv} vínculo(s) aprendido(s) neste aparelho`:'');
+  } else {
+    el.className = 'cad-status cad-warn';
+    el.innerHTML = '⚠️ Cadastro não carregado. Confira se o arquivo <strong>cadastro.csv</strong> está no repositório, ou use "Carregar cadastro manualmente".' + (nv?` (${nv} vínculo(s) aprendido(s) neste aparelho)`:'');
+  }
+}
+async function carregarCadastro(){
+  try{
+    const r = await fetch('cadastro.csv', {cache:'no-cache'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const n = indexarTexto(await r.text());
+    cadastroCarregado = n>0;
+  }catch(e){ console.warn('Cadastro não carregado:', e); cadastroCarregado = false; }
+  aplicarVinculos();
+  statusCadastro();
+  atualizarPendentes();
+}
+
+// lê csv/xlsx com colunas (SKU|Código) e EAN
+async function lerPlanilhaCadastro(file){
+  const ext = file.name.split('.').pop().toLowerCase();
+  let linhas;
+  if(ext==='csv'){
+    let t = await file.text();
+    let primeira = t.split(/\r?\n/)[0]||'';
+    let sep = primeira.indexOf(';')>=0 ? ';' : (primeira.indexOf('\t')>=0 ? '\t' : ',');
+    linhas = t.split(/\r?\n/).filter(x=>x).map(x=>x.split(sep));
+  } else {
+    const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
+    linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false});
+  }
+  if(!linhas.length) return [];
+  let cab = linhas[0].map(x=>String(x||'').toLowerCase());
+  let iE = cab.findIndex(x=>x.indexOf('ean')>=0);
+  let iS = cab.findIndex(x=>x.indexOf('sku')>=0 || x.indexOf('código')>=0 || x.indexOf('codigo')>=0);
+  let iD = cab.findIndex(x=>x.indexOf('desc')>=0);
+  let temCab = iE>=0 || iS>=0;
+  if(iE<0) iE = 1; if(iS<0) iS = 0;
+  let out = [];
+  for(let i=temCab?1:0;i<linhas.length;i++){
+    let l = linhas[i]; if(!l) continue;
+    let sku = String(l[iS]||'').replace(/\D/g,'');
+    let e = String(l[iE]||'').replace(/\D/g,'');
+    if(sku && e.length>=4) out.push({sku, ean:e, desc: iD>=0 ? String(l[iD]||'') : ''});
+  }
+  return out;
+}
+async function importarArquivoCadastro(input, comoVinculos){
+  let f = input.files[0]; if(!f) return;
+  try{
+    let pares = await lerPlanilhaCadastro(f);
+    if(!pares.length){ alert('❌ Não encontrei colunas de SKU/Código e EAN nesse arquivo.'); input.value=''; return; }
+    pares.forEach(p=>{
+      indexarPar(p.sku, p.ean);
+      if(comoVinculos){
+        let k = skuKey(p.sku);
+        if(!vinculos[k]) vinculos[k] = {eans:[], desc:p.desc||''};
+        if(vinculos[k].eans.indexOf(p.ean)<0) vinculos[k].eans.push(p.ean);
+      }
+    });
+    if(comoVinculos){ salvarVinculos(); } else { cadastroCarregado = true; }
+    statusCadastro(); atualizarPendentes();
+    alert('✅ '+pares.length.toLocaleString('pt-BR')+' registros importados.' + (comoVinculos?'':'\n(Este cadastro vale só até fechar a página.)'));
+  }catch(e){ console.error(e); alert('❌ Erro ao ler o arquivo.'); }
+  input.value='';
+}
+function exportarVinculos(){
+  let linhas = [['EAN','Código','Descrição']];
+  for(const sku in vinculos){ (vinculos[sku].eans||[]).forEach(e=>linhas.push([e, sku, vinculos[sku].desc||''])); }
+  if(linhas.length===1){ alert('Ainda não há vínculos novos para exportar.'); return; }
+  let wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(linhas), 'VINCULOS');
+  XLSX.writeFile(wb, 'vinculos_novos_'+new Date().toISOString().split('T')[0]+'.xlsx');
+}
+
+// ===== ITENS PENDENTES (SKU sem EAN no cadastro) =====
+function listarSkusDasNotas(){
+  let mapa = new Map();
+  for(const nota of dados.notas){
+    for(const it of nota.itens){
+      if(!it.porCodigo) continue;
+      let k = skuKey(it.codigo);
+      if(!mapa.has(k)) mapa.set(k, {sku:k, desc:it.desc, unidade:it.unidade, qtd:0, conf:0});
+      let m = mapa.get(k); m.qtd += it.qtd; m.conf += Math.min(it.conf, it.qtd);
+    }
+  }
+  let arr = Array.from(mapa.values());
+  arr.forEach(m=>m.tem = eansDoSku(m.sku).length>0);
+  return arr;
+}
+function atualizarPendentes(){
+  let b = document.getElementById('pendBanner'); if(!b) return;
+  if(!cadastroCarregado){ b.className='pend-banner'; b.innerHTML=''; return; }
+  let n = listarSkusDasNotas().filter(m=>!m.tem).length;
+  if(n>0){
+    b.className = 'pend-banner show';
+    b.innerHTML = `<span>⚠️ ${n} item(ns) da nota sem EAN no cadastro</span><button class="btn btn-amber btn-sm" onclick="abrirVinculo(null)">Cadastrar agora</button>`;
+  } else { b.className='pend-banner'; b.innerHTML=''; }
+}
+
+// ===== JANELA DE VÍNCULO =====
+let vincEan = null, vincAlvo = null;
+function abrirVinculo(ean){
+  vincEan = ean; vincAlvo = null;
+  document.getElementById('vincTitulo').textContent = ean ? ('Código '+ean+' não reconhecido') : 'Itens sem EAN no cadastro';
+  document.getElementById('vincSub').textContent = ean ? 'Toque no item da nota ao qual este código de barras pertence.' : 'Toque no item e depois escaneie o código de barras dele.';
+  document.getElementById('vincFora').style.display = ean ? 'inline-flex' : 'none';
+  document.getElementById('vincScanWrap').style.display = 'none';
+  document.getElementById('vincBusca').value = '';
+  document.getElementById('modalVinc').classList.add('show');
+  renderVincLista();
+  setTimeout(()=>{ let b = document.getElementById('vincBusca'); if(b && !ean) b.blur(); },0);
+}
+function fecharVinculo(){
+  document.getElementById('modalVinc').classList.remove('show');
+  vincEan = null; vincAlvo = null;
+  let sc = document.getElementById('scanner'); if(sc) sc.focus();
+}
+function renderVincLista(){
+  let q = document.getElementById('vincBusca').value.trim().toLowerCase();
+  let itens = listarSkusDasNotas();
+  if(q) itens = itens.filter(m=> m.desc.toLowerCase().indexOf(q)>=0 || m.sku.indexOf(q.replace(/\D/g,'')||'§')>=0);
+  else if(!vincEan) itens = itens.filter(m=>!m.tem);
+  itens.sort((a,b)=> (a.tem-b.tem) || a.desc.localeCompare(b.desc));
+  let h = '';
+  itens.slice(0,80).forEach(m=>{
+    h += `<button class="vinc-item" onclick="escolherItemVinc('${m.sku}')">${seloUnidade(m.unidade,'pequeno')}<span class="vd">${m.desc}<br><span class="vs">SKU ${m.sku} · conf ${m.conf}/${m.qtd}</span></span><span class="vinc-tag ${m.tem?'tem':'sem'}">${m.tem?'tem EAN':'sem EAN'}</span></button>`;
+  });
+  if(!h) h = '<div style="padding:16px;color:var(--text2);font-size:13px">'+(q?'Nenhum item encontrado.':'🎉 Todos os itens da nota já têm EAN no cadastro.')+'</div>';
+  document.getElementById('vincLista').innerHTML = h;
+}
+function itemDoSku(sku){ return listarSkusDasNotas().find(m=>m.sku===skuKey(sku)); }
+function escolherItemVinc(sku){
+  let m = itemDoSku(sku); if(!m) return;
+  if(vincEan){
+    if(confirm('Ligar o código '+vincEan+' a:\n\n'+m.desc+'\nUnidade: '+(m.unidade||'-')+'\nSKU: '+m.sku+'\n\nConfirma?')) vincular(vincEan, m.sku);
+  } else {
+    vincAlvo = m.sku;
+    document.getElementById('vincAlvoTxt').textContent = 'Escaneie o código de barras de: '+m.desc+' ('+(m.unidade||'-')+')';
+    document.getElementById('vincScanWrap').style.display = 'block';
+    let inp = document.getElementById('vincScan'); inp.value=''; inp.focus();
+  }
+}
+function vincular(eanRaw, sku){
+  let digitos = String(eanRaw).replace(/\D/g,'');
+  if(digitos.length<4){ alert('Código inválido.'); return; }
+  let e = normalizarEAN(digitos), k = skuKey(sku);
+  let outro = eanSku.get(e);
+  if(outro && outro!==k){
+    if(!confirm('⚠️ Esse código já está ligado ao SKU '+outro+'.\nQuer trocar para o SKU '+k+'?')) return;
+    let arr = cadSkuEans.get(outro)||[]; let ix = arr.indexOf(e); if(ix>=0) arr.splice(ix,1);
+    if(vinculos[outro]){ vinculos[outro].eans = vinculos[outro].eans.filter(x=>normalizarEAN(x)!==e); if(!vinculos[outro].eans.length) delete vinculos[outro]; }
+  }
+  let m = itemDoSku(k);
+  indexarPar(k, digitos);
+  if(!vinculos[k]) vinculos[k] = {eans:[], desc:(m?m.desc:'')};
+  if(vinculos[k].eans.indexOf(digitos)<0) vinculos[k].eans.push(digitos);
+  salvarVinculos();
+  statusCadastro();
+  if(vincEan){
+    let ean0 = vincEan; fecharVinculo(); processarEAN(ean0);
+  } else {
+    vincAlvo = null;
+    document.getElementById('vincScanWrap').style.display = 'none';
+    renderVincLista(); atualizarPendentes();
+    mostrarFeedback('ok','✓ Vínculo salvo');
+  }
+}
+function vincularFora(){
+  let ean0 = vincEan; if(!ean0) return;
+  let e = normalizarEAN(ean0), existe = false;
+  for(let f=0;f<dados.fora.length;f++){ if(normalizarEAN(dados.fora[f].ean)===e){dados.fora[f].qtd++;existe=true;break;} }
+  if(!existe) dados.fora.push({ean:ean0,qtd:1});
+  fecharVinculo(); salvar(); atualizarStats();
+  mostrarFeedback('err', `✕ EAN <strong>${ean0}</strong> registrado como fora da nota`);
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  let vs = document.getElementById('vincScan');
+  if(vs) vs.addEventListener('keypress', function(e){
+    if(e.key==='Enter'){ let v=this.value.trim(); if(v && vincAlvo){ vincular(v, vincAlvo); } }
+  });
+});
+window.addEventListener('load', carregarCadastro);
+
 // ===== PROCESSAR EAN =====
 function processarEAN(codigo){
   codigo = String(codigo).trim().replace(/\D/g,'');
@@ -526,7 +846,8 @@ function processarEAN(codigo){
   for(let n=0;n<dados.notas.length;n++){
     for(let i=0;i<dados.notas[n].itens.length;i++){
       let item = dados.notas[n].itens[i];
-      if(normalizarEAN(item.ean)===codigoNorm){
+      let bate = (item.ean && normalizarEAN(item.ean)===codigoNorm) || (item.porCodigo && item.codigo && (eansDoSku(item.codigo).indexOf(codigoNorm)>=0 || normalizarEAN(item.codigo)===codigoNorm));
+      if(bate){
         if(item.conf<item.qtd){
           item.conf++;
           achou = true;
@@ -543,12 +864,19 @@ function processarEAN(codigo){
     if(achou) break;
   }
   if(!achou){
+    let skuConhecido = eanSku.get(codigoNorm);
+    let temItensPorSku = dados.notas.some(n=>n.itens.some(i=>i.porCodigo));
+    if(!skuConhecido && temItensPorSku && cadastroCarregado){
+      salvar(); atualizarStats();
+      abrirVinculo(codigo);
+      return;
+    }
     let existe = false;
     for(let f=0;f<dados.fora.length;f++){
       if(normalizarEAN(dados.fora[f].ean)===codigoNorm){dados.fora[f].qtd++;existe=true;break;}
     }
     if(!existe) dados.fora.push({ean:codigo,qtd:1});
-    mostrarFeedback('err', `✕ EAN <strong>${codigo}</strong> não encontrado nas notas fiscais!`);
+    mostrarFeedback('err', skuConhecido ? `✕ Código <strong>${codigo}</strong> (SKU ${skuConhecido}) não está nas notas fiscais!` : `✕ EAN <strong>${codigo}</strong> não encontrado nas notas fiscais!`);
   }
   salvar();
   atualizarStats();
@@ -656,6 +984,7 @@ function atualizarStats(){
   document.getElementById('totalDivergencias').textContent = divs;
   document.getElementById('progressoPercentual').textContent = pct+'%';
   document.getElementById('progressoBar').style.width = pct+'%';
+  if(typeof atualizarPendentes==='function') atualizarPendentes();
 }
 
 // ===== GRÁFICO =====
@@ -737,7 +1066,7 @@ function render(){
           <td style="font-family:monospace;font-size:11px">${item.codigo||'-'}</td>
           <td>${item.desc.substring(0,38)}</td>
           <td style="text-align:center">${seloUnidade(item.unidade,'pequeno')}</td>
-          <td style="font-family:monospace;font-size:11px;color:var(--text2)">${item.ean}</td>
+          <td style="font-family:monospace;font-size:11px;color:var(--text2)">${eanExibicao(item)}</td>
           <td style="text-align:center">${item.qtd}</td>
           <td style="text-align:center;font-weight:600">${item.conf}</td>
           <td style="text-align:center;font-weight:700;color:${difColor}">${difText}</td>
@@ -779,7 +1108,7 @@ function gerarRelatorio(){
   doc.setFontSize(16);doc.setFont(undefined,'bold');
   doc.text('RELATÓRIO DE CONFERÊNCIA DE MERCADORIAS', 10, 13);
   doc.setFontSize(9);doc.setFont(undefined,'normal');
-  doc.text('Sistema Conferência PRO v3.1', 10, 22);
+  doc.text('Sistema Conferência PRO v4.0', 10, 22);
   y = 40;
 
   // Info da conferência
@@ -870,7 +1199,7 @@ function gerarRelatorio(){
       doc.text(String(item.codigo||'-').substring(0,10),10,y+2);
       doc.text(item.desc.substring(0,20),28,y+2);
       doc.text(item.unidade||'-',72,y+2);
-      doc.text(item.ean,84,y+2);
+      doc.text(eanExibicao(item),84,y+2);
       doc.text(String(item.qtd),110,y+2);
       doc.text(String(item.conf),126,y+2);
       if(dif<0){doc.setTextColor(180,0,0);}else{doc.setTextColor(180,90,0);}
@@ -904,7 +1233,7 @@ function gerarRelatorio(){
   for(let i=1;i<=pageCount;i++){
     doc.setPage(i);
     doc.setFontSize(8);doc.setTextColor(150,150,150);doc.setFont(undefined,'normal');
-    doc.text(`Conferência PRO v3.1 — Gerado em ${new Date().toLocaleString('pt-BR')} — Pág ${i}/${pageCount}`, 10, 293);
+    doc.text(`Conferência PRO v4.0 — Gerado em ${new Date().toLocaleString('pt-BR')} — Pág ${i}/${pageCount}`, 10, 293);
   }
 
   doc.save('conferencia_'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.pdf');
